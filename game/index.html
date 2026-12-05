@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Fusion — forge compound words</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">✦ <span class="brand-name">WORD FUSION</span> <span class="brand-tag">forge compound words</span></div>
+    <button id="btn-mute" class="btn small" type="button">🔊 Sound on</button>
+  </header>
+
+  <div id="hud" class="hud" hidden>
+    <div class="stat"><span class="stat-label">SCORE</span><span id="hud-score" class="stat-value">0</span></div>
+    <div class="stat"><span class="stat-label">LEVEL</span><span id="hud-level" class="stat-value">1</span></div>
+    <div class="stat"><span class="stat-label">COMBO</span><span id="hud-combo" class="stat-value">—</span></div>
+    <div class="stat"><span class="stat-label">BEST</span><span id="hud-best" class="stat-value">0</span></div>
+    <div class="timer-wrap">
+      <div class="timer"><div id="timer-fill"></div></div>
+      <span id="timer-text" class="timer-text">90s</span>
+    </div>
+    <div class="level-wrap">
+      <div class="level-bar"><div id="level-fill"></div></div>
+      <span id="level-text" class="level-text">0 / 5 words</span>
+    </div>
+  </div>
+
+  <main class="board">
+    <!-- Title / how-to-play -->
+    <section id="screen-title" class="screen title-screen">
+      <h1>✦ WORD FUSION ✦</h1>
+      <p class="tagline">Two little words. One bigger word. <strong>Forge them before the clock runs out!</strong></p>
+      <div class="howto">
+        <h2>How to play</h2>
+        <ol>
+          <li><strong>Pick two tiles</strong> — click them, or move with the arrow keys and press Enter.</li>
+          <li><strong>Forge a real compound word</strong>: <span class="demo"><b>SUN</b> + <b>FLOWER</b> = SUNFLOWER</span>. Any real compound counts — find them all!</li>
+          <li><strong>Chain fusions</strong> for a combo multiplier up to ×5. A wrong pair <em>fizzles</em> and costs 3 seconds.</li>
+          <li><strong>Clear the level</strong> by forging every target word before the timer ends. Each forge adds +4s; leftover time becomes bonus points.</li>
+          <li><strong>Stuck?</strong> A clue (H) names one hidden word — forge it for +25. Shuffle (S) re-deals the tiles.</li>
+        </ol>
+        <p class="twist">🎯 <strong>The twist:</strong> the tiles hide more words than the level asks for — sneaky cross-fusions like <b>SUN</b> + <b>LIGHT</b> = SUNLIGHT score too, but they can strand the tiles you still need. Fuse boldly, but plan ahead!</p>
+      </div>
+      <button id="btn-start" class="btn big" type="button">▶ Start forging</button>
+      <p class="best-line">Best score: <strong id="title-best">0</strong> &nbsp;·&nbsp; Mouse + keyboard &nbsp;·&nbsp; No install, no network</p>
+    </section>
+
+    <!-- Play -->
+    <section id="screen-play" class="screen play-screen" hidden>
+      <p id="message" class="message info"></p>
+      <p id="clue" class="clue" hidden></p>
+      <div class="play-area">
+        <div class="tiles-side">
+          <div id="tiles" class="tiles" role="group" aria-label="Word tiles"></div>
+          <div class="controls">
+            <button id="btn-hint" class="btn" type="button">🔎 Clue (<span id="hint-count">3</span> left) <kbd>H</kbd></button>
+            <button id="btn-shuffle" class="btn" type="button">🔀 Shuffle <kbd>S</kbd></button>
+            <button id="btn-pause" class="btn" type="button">⏸ Pause <kbd>P</kbd></button>
+          </div>
+          <p class="keys">Click two tiles, or arrows + Enter · Esc clears a pick · M mutes</p>
+        </div>
+        <aside class="forged-side">
+          <h2>⚒ Forged words</h2>
+          <ul id="forged-list" class="forged-list"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Paused -->
+    <section id="screen-paused" class="screen overlay" hidden>
+      <h2>⏸ Paused</h2>
+      <p>Take a breath — the clock is waiting for you.</p>
+      <button id="btn-resume" class="btn big" type="button">▶ Keep playing</button>
+      <button id="btn-restart" class="btn" type="button">↺ Restart game</button>
+    </section>
+
+    <!-- Level clear -->
+    <section id="screen-level" class="screen overlay" hidden>
+      <h2>🎉 Level clear!</h2>
+      <p id="level-bonus" class="big-line">Time bonus +0</p>
+      <p>Score: <strong id="level-score">0</strong></p>
+      <p>The next level hides one more word. Ready?</p>
+      <button id="btn-next-level" class="btn big" type="button"><span id="next-level-label">Start level 2</span></button>
+    </section>
+
+    <!-- Game over -->
+    <section id="screen-over" class="screen overlay" hidden>
+      <h2>⏱ Time’s up!</h2>
+      <p id="new-best" class="new-best" hidden>🏆 New best score!</p>
+      <div class="final-stats">
+        <div class="final-stat"><span class="stat-label">FINAL SCORE</span><span id="final-score" class="stat-value big">0</span></div>
+        <div class="final-stat"><span class="stat-label">LEVEL REACHED</span><span id="final-level" class="stat-value">1</span></div>
+        <div class="final-stat"><span class="stat-label">WORDS FORGED</span><span id="final-words" class="stat-value">0</span></div>
+        <div class="final-stat"><span class="stat-label">BEST COMBO</span><span id="final-combo" class="stat-value">×1</span></div>
+        <div class="final-stat"><span class="stat-label">BEST</span><span id="final-best" class="stat-value">0</span></div>
+      </div>
+      <button id="btn-again" class="btn big" type="button">↺ Play again</button>
+      <p class="best-line">Tip: clues and cross-fusions are worth the risk — a ×5 combo turns a long word into big points.</p>
+    </section>
+  </main>
+
+  <footer class="foot">Word Fusion — an original word game. 120+ compound words, no two games alike.</footer>
+</div>
+<!-- Read aloud, never shown: the status line screen readers announce. -->
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
